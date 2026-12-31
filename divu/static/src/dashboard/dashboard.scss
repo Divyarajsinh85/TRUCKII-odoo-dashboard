@@ -1,0 +1,187 @@
+.o_divu {
+  --bg: #eaf6fb;
+  --fg: #0d1b2a;
+  --card: #ffffff;
+  --amber: #ffb100;
+  height: 100%;
+  overflow: auto;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--fg);
+
+  &.night {
+    --bg: #0d1b2a;
+    --fg: #eef4f8;
+    --card: #142538;
+  }
+
+  h1,
+  h2 {
+    color: inherit;
+    font-weight: 900;
+  }
+
+  h2 {
+    font-size: 1.1rem;
+  }
+
+  button {
+    border: 2px solid var(--amber);
+    border-radius: 40px;
+    background: var(--card);
+    color: var(--fg);
+    padding: 8px 18px;
+    transition: transform 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      transform: scale(1.04);
+    }
+  }
+
+  .dv-hero {
+    text-align: center;
+
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      color: var(--amber);
+      text-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+      margin: 0;
+    }
+  }
+
+  .dv-road {
+    height: 74px;
+    margin: 8px 0 18px;
+    overflow: hidden;
+    position: relative;
+    border-bottom: 18px solid #3b4654;
+    border-radius: 12px;
+
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      border-top: 3px dashed #ffffff;
+    }
+  }
+
+  .dv-truck {
+    position: absolute;
+    bottom: 10px;
+    width: 150px;
+    height: 44px;
+    background: var(--amber);
+    color: #0d1b2a;
+    border-radius: 8px;
+    line-height: 44px;
+    animation: dv-drive 9s linear infinite;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 154px;
+      bottom: 0;
+      width: 38px;
+      height: 34px;
+      background: #e5484d;
+      border-radius: 4px 18px 4px 4px;
+    }
+
+    i {
+      position: absolute;
+      bottom: -9px;
+      left: 18px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #111a24;
+      border: 4px solid #99a5b3;
+      z-index: 1;
+    }
+
+    i + i {
+      left: 148px;
+    }
+  }
+
+  .dv-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    margin-bottom: 16px;
+
+    &.wide {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+  }
+
+  .dv-kpi {
+    border-radius: 28px;
+    padding: 18px;
+
+    strong {
+      display: block;
+      font-size: 1.8rem;
+      font-weight: 900;
+    }
+  }
+
+  section {
+    background: var(--card);
+    border-radius: 28px;
+    padding: 20px;
+    overflow-x: auto;
+  }
+
+  .dv-donut {
+    width: 130px;
+    height: 130px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    -webkit-mask: radial-gradient(transparent 42px, #000000 43px);
+    mask: radial-gradient(transparent 42px, #000000 43px);
+  }
+
+  em {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 8px;
+  }
+
+  table {
+    width: 100%;
+  }
+
+  th,
+  td {
+    padding: 6px;
+    border-bottom: 1px solid rgba(255, 177, 0, 0.4);
+  }
+}
+
+@media (max-width: 480px) {
+  .o_divu .dv-grid.wide {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes dv-drive {
+  from {
+    left: -200px;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .o_divu .dv-truck {
+    animation: none;
+    left: 30%;
+  }
+}

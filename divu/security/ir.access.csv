@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_divu_record_user,divu.record: internal users,divu.record,base.group_user,crud,

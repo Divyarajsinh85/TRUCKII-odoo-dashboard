@@ -1,0 +1,39 @@
+<templates xml:space="preserve">
+    <t t-name="divu.Dashboard">
+        <div t-attf-class="o_divu o_action {{ this.night ? 'night' : '' }}">
+            <div class="dv-hero">
+                <h1>DIVU</h1>
+                <button t-on-click="() => this.openRecords()">Manage records</button>
+                <div class="dv-road">
+                    <div class="dv-truck"><b>DIVU</b><i/><i/></div>
+                </div>
+            </div>
+            <div class="dv-grid">
+                <button t-foreach="this.state.cards" t-as="c" t-key="c.label" class="dv-kpi" t-on-click="() => this.openRecords()">
+                    <strong t-out="c.value"/>
+                    <span t-out="c.label"/>
+                </button>
+            </div>
+            <div class="dv-grid wide">
+                <section>
+                    <h2>Status</h2>
+                    <div class="dv-donut" t-att-style="this.state.donut ? 'background:' + this.state.donut : ''"/>
+                    <p t-foreach="this.state.legend" t-as="s" t-key="s.label">
+                        <em t-attf-style="background: {{ s.color }}"/>
+                        <t t-out="s.label"/>: <t t-out="s.count"/>
+                    </p>
+                </section>
+                <section>
+                    <h2>Recent records</h2>
+                    <table>
+                        <tr t-foreach="this.state.records" t-as="r" t-key="r.id">
+                            <td t-out="r.name"/>
+                            <td t-out="r.date || '-'"/>
+                            <td t-out="r.state"/>
+                        </tr>
+                    </table>
+                </section>
+            </div>
+        </div>
+    </t>
+</templates>
