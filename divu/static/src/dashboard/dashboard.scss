@@ -1,187 +1,664 @@
 .o_divu {
-  --bg: #eaf6fb;
+  --bg: #eef4fa;
   --fg: #0d1b2a;
+  --muted: #56677a;
   --card: #ffffff;
-  --amber: #ffb100;
+  --line: #d8e3ee;
+  --glow: 0 4px 16px rgba(13, 27, 42, 0.08);
+  --sky: linear-gradient(#7cc7f5, #e3f5ff);
   height: 100%;
   overflow: auto;
   padding: 20px;
   background: var(--bg);
   color: var(--fg);
+  transition: background 0.8s, color 0.8s;
 
   &.night {
-    --bg: #0d1b2a;
+    --bg: #080e17;
     --fg: #eef4f8;
-    --card: #142538;
+    --muted: #8fa1b5;
+    --card: #101a28;
+    --line: rgba(45, 212, 206, 0.3);
+    --glow: 0 0 14px rgba(45, 212, 206, 0.22);
+    --sky: radial-gradient(#ffffff 1px, transparent 1.5px) 0 0 / 90px 70px, linear-gradient(#050a1a, #30497a);
   }
 
-  h1,
-  h2 {
-    color: inherit;
-    font-weight: 900;
-  }
+  h2 { color: inherit; font-size: 1.05rem; font-weight: 800; margin: 0 0 12px; }
 
-  h2 {
-    font-size: 1.1rem;
-  }
-
-  button {
-    border: 2px solid var(--amber);
-    border-radius: 40px;
+  .dv-kpi, section {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--glow);
     background: var(--card);
     color: var(--fg);
-    padding: 8px 18px;
-    transition: transform 0.2s;
-
-    &:hover,
-    &:focus-visible {
-      transform: scale(1.04);
-    }
   }
 
-  .dv-hero {
-    text-align: center;
-
-    h1 {
-      font-size: clamp(2.5rem, 8vw, 5rem);
-      color: var(--amber);
-      text-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
-      margin: 0;
-    }
-  }
-
-  .dv-road {
-    height: 74px;
-    margin: 8px 0 18px;
-    overflow: hidden;
+  /* Sky: the black bottom border is the road */
+  .dv-sky {
     position: relative;
-    border-bottom: 18px solid #3b4654;
-    border-radius: 12px;
+    height: 340px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    border-bottom: 4px solid #000000;
+    border-radius: 16px 16px 0 0;
+    background: var(--sky);
 
-    &::after {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      border-top: 3px dashed #ffffff;
-    }
+    h1 { position: absolute; top: 24%; left: 0; right: 0; z-index: 6; margin: 0; text-align: center; font-size: clamp(2.6rem, 7vw, 4.5rem); font-weight: 900; letter-spacing: 4px; color: #ffb100; text-shadow: 0 4px 0 #0d1b2a; }
   }
+
+  .dv-cloud {
+    position: absolute;
+    width: 120px;
+    height: 34px;
+    border-radius: 34px;
+    background: #ffffff;
+    opacity: 0.92;
+    transform: scale(var(--s));
+    animation: dv-drift linear infinite;
+
+    &::before, &::after { content: ""; position: absolute; bottom: 8px; border-radius: 50%; background: inherit; }
+    &::before { left: 18px; width: 52px; height: 48px; }
+    &::after { right: 20px; width: 38px; height: 36px; }
+  }
+
+  .dv-star { position: absolute; z-index: 1; width: 3px; height: 3px; border-radius: 50%; background: #ffffff; box-shadow: 0 0 7px 2px #fff6c2; animation: dv-twinkle 2.4s ease-in-out infinite alternate; }
+
+  .dv-shoot {
+    position: absolute;
+    z-index: 1;
+    top: 60px;
+    left: 92%;
+    width: 90px;
+    height: 2px;
+    opacity: 0;
+    background: linear-gradient(90deg, #ffffff, transparent);
+    animation: dv-shoot 9s linear infinite;
+
+    &.s2 { top: 110px; left: 72%; animation-delay: 3s; }
+    &.s3 { top: 20px; left: 55%; animation-delay: 6s; }
+  }
+
+  .dv-route { position: absolute; top: 40px; bottom: 0; left: 3%; right: 3%; z-index: 2; }
+
+  .dv-orb {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    margin: -23px 0 0 -23px;
+    border-radius: 50%;
+    transition: left 1s linear, top 1s linear;
+
+    &.sun { background: #ffd43b; box-shadow: 0 0 24px 10px rgba(255, 212, 59, 0.65); }
+    &.moon { box-shadow: inset -13px 6px 0 0 #f7f3cf; filter: drop-shadow(0 0 9px #f7f3cf); }
+  }
+
+  .dv-manage, .dv-clock { position: absolute; top: 12px; z-index: 7; }
+  .dv-manage { left: 12px; padding: 6px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--fg); }
+
+  .dv-clock {
+    right: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 18px 5px 6px;
+    background: #000000;
+    border: 1px solid #ff2a2a;
+    border-radius: 50px;
+    box-shadow: 0 0 16px rgba(255, 42, 42, 0.55);
+    color: #ff2a2a;
+    text-transform: uppercase;
+    text-shadow: 0 0 8px #ff2a2a;
+
+    svg { width: 58px; height: 58px; line { stroke: #ff2a2a; stroke-linecap: round; } }
+    strong { display: block; font-size: 1.5rem; line-height: 1.2; color: inherit; font-variant-numeric: tabular-nums; }
+    b { font-size: 0.8rem; }
+    small { display: block; font-size: 0.65rem; font-weight: 700; }
+  }
+
+  .dv-bird {
+    position: absolute;
+    left: -70px;
+    z-index: 3;
+    animation: dv-drift linear infinite;
+    svg { display: block; width: 100%; }
+    &.back { animation-direction: reverse; svg { transform: scaleX(-1); } }
+  }
+  .dv-wing { transform-origin: 29px 21px; animation: dv-flap 0.35s ease-in-out infinite alternate; }
+
+  .dv-lamps { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 3; pointer-events: none; animation: dv-road 10s linear infinite; }
+
+  .dv-left, .dv-right { position: absolute; bottom: 110px; z-index: 3; font-size: 0.75rem; font-weight: 700; }
+  .dv-left { left: 10px; }
+  .dv-right { right: 10px; }
+
+  .dv-lamp {
+    position: absolute;
+    bottom: 0;
+    z-index: 3;
+    width: 4px;
+    height: 106px;
+    background: #66758a;
+
+    &::before { content: ""; position: absolute; top: 0; left: 0; width: 22px; height: 8px; border-radius: 8px 8px 2px 2px; background: #9aa6b5; }
+  }
+
+  .dv-house {
+    position: absolute;
+    bottom: 0;
+    left: 100%;
+    z-index: 4;
+    width: 140px;
+    height: 128px;
+    animation: dv-house 10s linear infinite;
+    svg { display: block; }
+  }
+  .dv-win { fill: #bfe6ff; }
+  .dv-door { fill: #7a4a2a; }
+  .dv-parcel { position: absolute; bottom: 0; width: 17px; height: 15px; border-radius: 2px; background: linear-gradient(90deg, transparent 7px, #f2d59b 7px, #f2d59b 10px, transparent 10px) #b87a3d; opacity: 0; animation: dv-deliver 10s infinite; }
 
   .dv-truck {
     position: absolute;
-    bottom: 10px;
-    width: 150px;
-    height: 44px;
-    background: var(--amber);
-    color: #0d1b2a;
-    border-radius: 8px;
-    line-height: 44px;
-    animation: dv-drive 9s linear infinite;
+    bottom: 0;
+    left: 10%;
+    z-index: 5;
+    width: 200px;
+    height: 89px;
+    svg { display: block; overflow: visible; }
+  }
+  .dv-body { animation: dv-bob 0.4s ease-in-out infinite alternate; }
+  .dv-wheel { animation: dv-spin 10s linear infinite; }
+  .dv-bulb { fill: #d5dbe2; }
+  .dv-tail { fill: #8b1e22; }
+  .dv-puff { position: absolute; left: -4px; bottom: 12px; width: 10px; height: 10px; border-radius: 50%; background: #aab4c0; opacity: 0; animation: dv-puff 1.4s ease-out infinite; }
+  .dv-puff + .dv-puff { animation-delay: 0.7s; }
+  .dv-beam { display: none; position: absolute; left: 193px; bottom: 3px; width: 140px; height: 44px; background: linear-gradient(90deg, rgba(255, 240, 170, 0.9), transparent); clip-path: polygon(0 38%, 100% 0, 100% 100%, 0 58%); }
 
-    &::after {
+  /* Night (IST): every light comes on */
+  &.night {
+    .dv-cloud { background: #7d93bd; opacity: 0.25; }
+    .dv-beam { display: block; }
+    .dv-bulb { fill: #fff6c2; filter: drop-shadow(0 0 6px #ffe680); }
+    .dv-tail { fill: #ff3b3b; filter: drop-shadow(0 0 5px #ff3b3b); }
+    .dv-win, .dv-door { fill: #ffd95a; filter: drop-shadow(0 0 8px #ffc83d); }
+    .dv-lamp::before { background: #ffe9a3; box-shadow: 0 0 18px 6px rgba(255, 220, 110, 0.75); }
+    .dv-lamp::after {
       content: "";
       position: absolute;
-      left: 154px;
-      bottom: 0;
-      width: 38px;
-      height: 34px;
-      background: #e5484d;
-      border-radius: 4px 18px 4px 4px;
+      top: 8px;
+      left: -19px;
+      width: 60px;
+      height: 98px;
+      opacity: 0.8;
+      background: linear-gradient(rgba(255, 225, 130, 0.6), transparent);
+      clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
     }
-
-    i {
-      position: absolute;
-      bottom: -9px;
-      left: 18px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #111a24;
-      border: 4px solid #99a5b3;
-      z-index: 1;
-    }
-
-    i + i {
-      left: 148px;
-    }
+    .dv-donut, .dv-badge, .dv-bars b { filter: drop-shadow(0 0 5px rgba(45, 212, 206, 0.45)); }
   }
 
-  .dv-grid {
-    display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    margin-bottom: 16px;
-
-    &.wide {
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    }
-  }
+  /* Four boxes, then two columns that line up under two boxes each */
+  .dv-kpis, .dv-lower { display: grid; gap: 16px; margin-bottom: 16px; }
+  .dv-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dv-lower { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dv-col { display: flex; flex-direction: column; gap: 16px; }
 
   .dv-kpi {
-    border-radius: 28px;
-    padding: 18px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 12px 8px;
+    padding: 16px;
+    text-align: left;
 
-    strong {
-      display: block;
-      font-size: 1.8rem;
-      font-weight: 900;
-    }
+    span { grid-column: 1 / 3; color: var(--muted); font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; }
+    i { color: #16c7c0; font-style: normal; }
+    strong { grid-column: 1; font-size: 1.7rem; }
+    small { grid-column: 2 / 4; }
+    .up { color: #1fa463; }
+    .down { color: #e5484d; }
+    .flat { color: var(--muted); }
+    &:hover, &:focus-visible { border-color: #16c7c0; }
   }
 
-  section {
-    background: var(--card);
-    border-radius: 28px;
-    padding: 20px;
-    overflow-x: auto;
+  .dv-money { display: flex; flex-direction: column; }
+  .dv-bars { flex: 1; display: flex; gap: 6px; min-height: 260px; margin-bottom: 12px; }
+  .dv-month {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+
+    div { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--line); }
+    b { width: 42%; border-radius: 4px 4px 0 0; }
+    .rev { background: #16c7c0; }
+    .cost { background: #a970f0; }
+    span { font-size: 0.7rem; color: var(--muted); }
   }
+
+  section { padding: 20px; overflow-x: auto; }
 
   .dv-donut {
-    width: 130px;
-    height: 130px;
-    margin: 0 auto 12px;
-    border-radius: 50%;
-    -webkit-mask: radial-gradient(transparent 42px, #000000 43px);
-    mask: radial-gradient(transparent 42px, #000000 43px);
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto 10px;
+
+    .dv-arc { stroke-width: 26; }
+    .dv-leader { stroke-width: 1.5; }
+    text { fill: var(--fg); font-size: 14px; font-weight: 700; }
+  }
+
+  .dv-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
   }
 
   em {
     display: inline-block;
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
     border-radius: 50%;
-    margin-right: 8px;
   }
 
-  table {
-    width: 100%;
-  }
+  table { width: 100%; }
+  th, td { padding: 9px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
 
-  th,
-  td {
-    padding: 6px;
-    border-bottom: 1px solid rgba(255, 177, 0, 0.4);
+  .dv-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 1px solid var(--c);
+    border-radius: 20px;
+    white-space: nowrap;
+
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--c);
+    }
   }
 }
 
-@media (max-width: 480px) {
-  .o_divu .dv-grid.wide {
-    grid-template-columns: 1fr;
+/* Fit the whole dashboard in a normal browser window */
+.o_divu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+
+  .dv-sky { flex: 1 0 270px; margin: 0; }
+  .dv-kpis, .dv-lower { flex: none; gap: 8px; margin: 0; }
+  .dv-lower { height: 190px; }
+  .dv-kpi { gap: 0 8px; padding: 6px 12px; strong { font-size: 1.3rem; } }
+  .dv-col { flex-direction: row; gap: 8px; min-width: 0; min-height: 0; section { flex: 1; min-width: 0; } }
+  section { min-height: 0; padding: 8px 10px; overflow: auto; }
+  h2 { margin-bottom: 4px; font-size: 0.85rem; small { font-weight: 400; } }
+  .dv-donut { height: 110px; margin: 0; overflow: visible; text { font-size: 22px; } }
+  .dv-legend { gap: 8px; font-size: 0.7rem; }
+  table { font-size: 0.75rem; }
+  th, td { padding: 1px 4px; }
+  .dv-badge { padding: 0 6px; }
+  .dv-bars { min-height: 0; margin-bottom: 4px; }
+}
+
+@media (max-width: 900px) {
+  .o_divu .dv-lower { height: auto; }
+  .o_divu .dv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .o_divu .dv-lower { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .o_divu .dv-sky h1 { top: 120px; }
+}
+
+/* The truck stays in view. Houses and lamps move past it and pause for each delivery */
+@keyframes dv-house {
+  0% { left: 100%; animation-timing-function: ease-out; }
+  35% { left: calc(10% + 215px); }
+  65% { left: calc(10% + 215px); animation-timing-function: ease-in; }
+  100% { left: -180px; }
+}
+@keyframes dv-road {
+  0% { transform: translateX(0); animation-timing-function: ease-out; }
+  35% { transform: translateX(-61%); }
+  65% { transform: translateX(-61%); animation-timing-function: ease-in; }
+  100% { transform: translateX(-111%); }
+}
+@keyframes dv-spin {
+  0% { transform: rotate(0deg); animation-timing-function: ease-out; }
+  35% { transform: rotate(1800deg); }
+  65% { transform: rotate(1800deg); animation-timing-function: ease-in; }
+  100% { transform: rotate(3240deg); }
+}
+@keyframes dv-deliver {
+  0%, 37% { opacity: 0; transform: translate(-100px, -20px); }
+  38% { opacity: 1; transform: translate(-100px, -20px); }
+  46% { transform: translate(-50px, -60px); }
+  54%, 100% { opacity: 1; transform: translate(0, 0); }
+}
+@keyframes dv-flap { to { transform: scaleY(-0.7); } }
+@keyframes dv-twinkle { to { opacity: 0.2; transform: scale(0.6); } }
+@keyframes dv-shoot {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-18deg); }
+  4% { opacity: 1; }
+  22%, 100% { opacity: 0; transform: translate(-520px, 170px) rotate(-18deg); }
+}
+@keyframes dv-puff {
+  0% { opacity: 0.8; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(-26px, -14px) scale(1.6); }
+}
+@keyframes dv-drift { from { left: -170px; } to { left: 100%; } }
+@keyframes dv-bob { to { transform: translateY(1.5px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .o_divu .dv-house { animation: none; left: calc(10% + 215px); }
+  .o_divu .dv-lamps, .o_divu .dv-wing { animation: none; }
+  .o_divu .dv-parcel { animation: none; opacity: 1; }
+  .o_divu .dv-bird { animation-play-state: paused; }
+  .o_divu .dv-body, .o_divu .dv-wheel, .o_divu .dv-puff, .o_divu .dv-star, .o_divu .dv-shoot { animation: none; }
+  .o_divu .dv-cloud { animation-play-state: paused; }
+}
+
+/* Season colours: sky, cards, accent (truck and borders), mountains */
+.o_divu[data-season="winter"] {
+  --sky: linear-gradient(#8fb8e0, #eef7ff);
+  --bg: #e6f0fa; --card: #f7fbff; --accent: #3f8fd2; --far: #7d9cc0; --near: #dbe9f6;
+}
+.o_divu[data-season="summer"] {
+  --sky: linear-gradient(#55b8f0, #ffe3a3);
+  --bg: #fff3da; --card: #fffaf0; --accent: #f28c18; --far: #c99a6b; --near: #d9a441;
+}
+.o_divu[data-season="monsoon"] {
+  --sky: linear-gradient(#5f7488, #b9cbd3);
+  --bg: #e3eeec; --card: #f4fbf9; --accent: #14897f; --far: #4f7a6a; --near: #2f8a4c;
+}
+.o_divu[data-season].night {
+  --sky: radial-gradient(#ffffff 1px, transparent 1.5px) 0 0 / 90px 70px, linear-gradient(#050a1a, #30497a);
+  --bg: #080e17;
+}
+.o_divu[data-season="winter"].night { --card: #12233a; --far: #3a5478; --near: #7f99bd; }
+.o_divu[data-season="summer"].night { --sky: linear-gradient(#140f33, #8a4a55); --card: #2a1c14; --far: #5a3d3a; --near: #6e4c24; }
+.o_divu[data-season="monsoon"].night { --sky: linear-gradient(#07121a, #2d4a55); --card: #0f2426; --far: #1f3d39; --near: #17482c; }
+
+.o_divu[data-season] {
+  --line: var(--accent);
+
+  /* Smaller scene, bigger boxes */
+  .dv-sky { flex: 0 0 240px; }
+  .dv-kpis .dv-kpi { padding: 12px 16px; border-top-width: 5px; strong { font-size: 1.8rem; } span { font-size: 0.8rem; } }
+  .dv-lower { flex: 1 0 310px; height: auto; grid-auto-rows: minmax(0, 1fr); }
+  .dv-lower section { border-top: 5px solid var(--accent); padding: 12px 14px; }
+  h2 { font-size: 1rem; margin-bottom: 8px; }
+  .dv-donut { height: 160px; text { font-size: 18px; } }
+  .dv-legend { font-size: 0.8rem; }
+  table { font-size: 0.85rem; }
+  th, td { padding: 4px 6px; }
+
+  /* Truck trailer and title follow the season */
+  .dv-body > rect:first-child { fill: var(--accent); }
+  .dv-body > text { fill: #ffffff; }
+  .dv-sky h1 { color: var(--accent); text-shadow: 0 3px 0 #ffffff, 0 5px 8px #0d1b2a; }
+}
+
+.o_divu {
+  .dv-mountains { position: absolute; left: 0; bottom: 0; z-index: 2; width: 100%; height: 72%; pointer-events: none; }
+  .dv-far { fill: var(--far); }
+  .dv-near { fill: var(--near); }
+  .dv-snow { display: none; fill: #ffffff; }
+  &[data-season="winter"] .dv-snow { display: inline; }
+  &[data-season="winter"].night .dv-snow { fill: #cfe0f7; }
+
+  .dv-weather { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; i { position: absolute; top: -20px; } }
+  &[data-season="winter"] .dv-weather i { border-radius: 50%; background: #ffffff; box-shadow: 0 0 4px #6f93bd; animation: dv-snowfall linear infinite; }
+  &[data-season="monsoon"] .dv-weather i { width: 2px; height: 18px; background: linear-gradient(transparent, #e0f2ff); animation: dv-rain linear infinite; }
+  &[data-season="summer"] .dv-weather i { top: 100%; width: 5px; height: 5px; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 8px 2px #ffc23d; animation: dv-heat linear infinite; }
+  &[data-season="summer"] .dv-orb.sun { background: #ffb61a; animation: dv-blaze 1.8s ease-in-out infinite alternate; }
+}
+
+@keyframes dv-snowfall { 0% { transform: translate(0, 0); } 50% { transform: translate(18px, 140px); } 100% { transform: translate(-6px, 280px); } }
+@keyframes dv-rain { from { transform: translate(0, 0) rotate(12deg); } to { transform: translate(-60px, 280px) rotate(12deg); } }
+@keyframes dv-heat { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 0.9; } 100% { opacity: 0; transform: translate(20px, -200px); } }
+@keyframes dv-blaze { from { box-shadow: 0 0 22px 10px rgba(255, 170, 30, 0.6); } to { box-shadow: 0 0 40px 22px rgba(255, 140, 20, 0.75); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .o_divu .dv-weather { display: none; }
+  .o_divu .dv-orb.sun { animation: none !important; }
+}
+
+/* ===== Glass boxes ===== */
+.o_divu[data-season="winter"] { --c1: #5fb2f2; --c2: #b9a8ff; --c3: #7fe3f0; }
+.o_divu[data-season="summer"] { --c1: #ffb02e; --c2: #ff7a59; --c3: #4cc4f5; }
+.o_divu[data-season="monsoon"] { --c1: #1fb5a6; --c2: #3f8f4f; --c3: #5b8fd6; }
+
+.o_divu[data-season] {
+  --glass: linear-gradient(135deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.28));
+  --edge: rgba(255, 255, 255, 0.9);
+  /* Colour behind the boxes, so the glass has something to blur */
+  background:
+    radial-gradient(circle at 12% 62%, var(--c1), transparent 24%),
+    radial-gradient(circle at 48% 95%, var(--c2), transparent 28%),
+    radial-gradient(circle at 86% 68%, var(--c3), transparent 26%),
+    var(--bg);
+
+  &.night {
+    --glass: linear-gradient(135deg, rgba(40, 58, 84, 0.62), rgba(10, 18, 30, 0.42));
+    --edge: rgba(255, 255, 255, 0.2);
+  }
+
+  .dv-kpi, .dv-lower section {
+    position: relative;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid var(--edge);
+    border-top: 3px solid var(--accent);
+    box-shadow: 0 8px 24px rgba(13, 27, 42, 0.16), inset 0 1px 0 var(--edge);
+
+    &::before, &::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+  }
+
+  .dv-kpi { transition: transform 0.2s, box-shadow 0.2s; }
+  .dv-kpi:hover, .dv-kpi:focus-visible { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(13, 27, 42, 0.24), 0 0 0 2px var(--accent); }
+}
+
+/* Winter: snow on the top edge, frosted corners, ice shimmer */
+.o_divu[data-season="winter"] {
+  .dv-kpi, .dv-lower section {
+    &::before {
+      background:
+        radial-gradient(ellipse at 50% 0, #ffffff 58%, transparent 62%) 0 0 / 34px 14px repeat-x,
+        radial-gradient(ellipse at 50% 0, #ffffff 58%, transparent 62%) 13px 0 / 23px 9px repeat-x,
+        radial-gradient(circle at 0 100%, rgba(255, 255, 255, 0.95), transparent 34%),
+        radial-gradient(circle at 100% 100%, rgba(255, 255, 255, 0.85), transparent 28%);
+      opacity: 0.85;
+    }
+    &::after { background: linear-gradient(115deg, transparent 40%, rgba(190, 230, 255, 0.5) 50%, transparent 60%) 0 0 / 300% 100%; animation: dv-sheen 9s linear infinite; }
   }
 }
 
-@keyframes dv-drive {
-  from {
-    left: -200px;
+/* Monsoon: water drops, some sliding down */
+.o_divu[data-season="monsoon"] {
+  .dv-kpi, .dv-lower section {
+    &::before {
+      background:
+        radial-gradient(circle at 4% 70%, rgba(255, 255, 255, 0.95) 1px, rgba(90, 170, 190, 0.45) 4px, transparent 5px),
+        radial-gradient(circle at 96% 24%, rgba(255, 255, 255, 0.95) 1px, rgba(90, 170, 190, 0.45) 5px, transparent 6px),
+        radial-gradient(circle at 91% 82%, rgba(255, 255, 255, 0.95) 1px, rgba(90, 170, 190, 0.45) 3px, transparent 4px),
+        radial-gradient(circle at 70% 6%, rgba(255, 255, 255, 0.95) 1px, rgba(90, 170, 190, 0.45) 3px, transparent 4px),
+        radial-gradient(circle at 22% 94%, rgba(255, 255, 255, 0.95) 1px, rgba(90, 170, 190, 0.45) 4px, transparent 5px);
+    }
+    &::after {
+      background:
+        radial-gradient(ellipse 3px 7px at 2% 30px, rgba(140, 210, 230, 0.9), transparent) 0 0 / 100% 130px,
+        radial-gradient(ellipse 3px 9px at 98% 80px, rgba(140, 210, 230, 0.9), transparent) 0 0 / 100% 170px;
+      animation: dv-drip 6s linear infinite;
+    }
   }
-  to {
-    left: 100%;
+}
+
+/* Summer: golden edge and a slow sun glint */
+.o_divu[data-season="summer"] {
+  .dv-kpi, .dv-lower section {
+    &::before {
+      background: radial-gradient(circle at 100% 0, rgba(255, 196, 60, 0.55), transparent 45%);
+      box-shadow: inset 0 0 14px rgba(255, 170, 40, 0.45);
+    }
+    &::after { background: linear-gradient(115deg, transparent 42%, rgba(255, 236, 160, 0.6) 50%, transparent 58%) 0 0 / 300% 100%; animation: dv-sheen 7s linear infinite; }
   }
+}
+
+.o_divu[data-season].night {
+  .dv-kpi, .dv-lower section {
+    box-shadow: 0 0 16px rgba(0, 0, 0, 0.45), 0 0 10px var(--accent), inset 0 1px 0 var(--edge);
+    &::before { opacity: 0.35; }
+    &::after { opacity: 0.4; }
+  }
+}
+
+@keyframes dv-sheen { 0% { background-position: 150% 0; } 60%, 100% { background-position: -50% 0; } }
+@keyframes dv-drip { from { background-position: 0 0, 0 0; } to { background-position: 0 130px, 0 170px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .o_divu[data-season] .dv-kpi::after, .o_divu[data-season] section::after { display: none; }
+}
+
+/* ===== Season switcher ===== */
+.o_divu[data-season] {
+  .dv-switch {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    z-index: 8;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    transform: translateX(-50%);
+    border: 1px solid var(--edge);
+    border-radius: 40px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(12px) saturate(170%);
+    backdrop-filter: blur(12px) saturate(170%);
+    box-shadow: 0 6px 18px rgba(13, 27, 42, 0.25), inset 0 1px 0 var(--edge);
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+    transition: transform 0.25s, box-shadow 0.25s;
+
+    button { position: relative; overflow: hidden; padding: 5px 14px; border: 0; border-radius: 30px; background: transparent; color: var(--fg); font-size: 0.8rem; font-weight: 700; white-space: nowrap; transition: transform 0.25s, background 0.25s; }
+    i { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.9rem; font-style: normal; opacity: 0.28; color: var(--accent); }
+    span { position: relative; }
+    button.active { background: linear-gradient(135deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.2)); box-shadow: inset 0 1px 0 #ffffff, 0 0 0 2px var(--accent); transform: scale(1.08); i { opacity: 0.55; } }
+    button.auto.on { text-decoration: underline; }
+
+    &.held { cursor: grabbing; transform: translateX(-50%) scale(1.12); box-shadow: 0 10px 28px rgba(13, 27, 42, 0.35), 0 0 18px var(--accent), inset 0 2px 6px #ffffff; }
+  }
+
+  &.night .dv-switch button.active { background: rgba(255, 255, 255, 0.14); }
+
+  .dv-pop {
+    position: absolute;
+    top: 56px;
+    left: 50%;
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 220px;
+    padding: 10px 24px;
+    pointer-events: none;
+    border: 1px solid var(--edge);
+    border-radius: 20px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    box-shadow: 0 12px 32px rgba(13, 27, 42, 0.3), 0 0 20px var(--accent), inset 0 1px 0 var(--edge);
+    animation: dv-pop 1.6s ease both;
+
+    i { font-style: normal; font-size: 3rem; line-height: 1.1; color: var(--accent); }
+    strong { font-size: 1.3rem; }
+  }
+}
+
+@media (max-width: 900px) {
+  .o_divu[data-season] .dv-switch { top: 74px; }
+  .o_divu[data-season] .dv-sky h1 { top: 120px; }
+  .o_divu[data-season] .dv-pop { top: 120px; }
+}
+
+@keyframes dv-pop {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.6); }
+  15%, 80% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) scale(0.95); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .o_divu .dv-truck {
-    animation: none;
-    left: 30%;
+  .o_divu[data-season] .dv-pop { animation: none; transform: translateX(-50%); }
+}
+
+/* ===== Season clock ===== */
+.o_divu[data-season="winter"] { --ink: #0f4c81; --mark: "❄"; }
+.o_divu[data-season="summer"] { --ink: #8a4200; --mark: "☀"; }
+.o_divu[data-season="monsoon"] { --ink: #0a5a52; --mark: "☂"; }
+.o_divu[data-season="winter"].night { --ink: #cfe8ff; }
+.o_divu[data-season="summer"].night { --ink: #ffd58a; }
+.o_divu[data-season="monsoon"].night { --ink: #9ff0e4; }
+
+.o_divu[data-season] {
+  .dv-clock {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    border: 2px solid var(--accent);
+    box-shadow: 0 6px 18px rgba(13, 27, 42, 0.25), 0 0 16px var(--accent), inset 0 1px 0 var(--edge);
+    color: var(--ink);
+    text-shadow: none;
+
+    svg circle { stroke: var(--accent); }
+    svg line { stroke: var(--ink); }
+    &::after { content: var(--mark); position: absolute; left: -10px; top: -10px; font-size: 1.5rem; color: var(--accent); text-shadow: 0 0 6px #ffffff; }
   }
+
+  /* Day and Night toggle, same glass as the season switcher */
+  .dv-mode {
+    position: absolute;
+    top: 52px;
+    left: 12px;
+    z-index: 8;
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--accent);
+    border-radius: 30px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(12px) saturate(170%);
+    backdrop-filter: blur(12px) saturate(170%);
+    box-shadow: 0 4px 14px rgba(13, 27, 42, 0.25), inset 0 1px 0 var(--edge);
+    touch-action: none;
+    user-select: none;
+    transition: transform 0.25s, box-shadow 0.25s;
+
+    button { padding: 4px 10px; border: 0; border-radius: 20px; background: transparent; color: var(--ink); font-size: 0.75rem; font-weight: 700; }
+    button.active { background: var(--accent); color: #ffffff; }
+    button.on { text-decoration: underline; }
+    &:active { transform: scale(1.1); box-shadow: 0 0 18px var(--accent), inset 0 2px 6px var(--edge); }
+  }
+
+  .dv-manage { border-color: var(--accent); background: var(--glass); color: var(--ink); }
+}
+
+/* Same season effects as the boxes: snow cap, drops, golden glow */
+.o_divu[data-season="winter"] .dv-clock::before { content: ""; position: absolute; left: 20px; right: 20px; top: -5px; height: 10px; background: radial-gradient(ellipse at 50% 100%, #ffffff 60%, transparent 65%) 0 0 / 22px 10px repeat-x; }
+.o_divu[data-season="monsoon"] .dv-clock::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 40% 88%, #ffffff 1px, rgba(90, 170, 190, 0.6) 3px, transparent 4px), radial-gradient(circle at 93% 30%, #ffffff 1px, rgba(90, 170, 190, 0.6) 4px, transparent 5px); }
+.o_divu[data-season="summer"] .dv-clock::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 14px rgba(255, 170, 40, 0.7); }
+
+@media (max-width: 900px) {
+  .o_divu[data-season] .dv-switch { top: 90px; }
+  .o_divu[data-season] .dv-sky h1 { top: 136px; }
+  .o_divu[data-season] .dv-mode { top: 50px; span { display: none; } }
 }

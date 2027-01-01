@@ -1,37 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="divu.Dashboard">
-        <div t-attf-class="o_divu o_action {{ this.night ? 'night' : '' }}">
-            <div class="dv-hero">
-                <h1>DIVU</h1>
-                <button t-on-click="() => this.openRecords()">Manage records</button>
-                <div class="dv-road">
-                    <div class="dv-truck"><b>DIVU</b><i/><i/></div>
+        <div t-attf-class="o_divu o_action {{ this.state.night ? 'night' : '' }}" t-att-data-season="this.state.season">
+            <div class="dv-sky">
+                <t t-if="this.state.night">
+                    <i t-foreach="this.stars" t-as="star" t-key="star_index" class="dv-star" t-att-style="star"/>
+                    <i t-foreach="[1, 2, 3]" t-as="n" t-key="n" t-attf-class="dv-shoot s{{ n }}"/>
+                </t>
+                <div t-foreach="this.clouds" t-as="cloud" t-key="cloud_index" class="dv-cloud" t-att-style="cloud"/>
+                <div t-foreach="this.birds" t-as="b" t-key="b_index" t-attf-class="dv-bird {{ b.back ? 'back' : '' }}" t-att-style="b.style">
+                    <svg viewBox="0 0 60 40">
+                        <path t-att-fill="b.color" d="M2 16L18 19Q30 14 42 20Q46 12 53 17L52 21Q46 32 28 29Z"/>
+                        <path t-att-fill="b.beak" d="M53 17L60 20L52 22Z"/>
+                        <path class="dv-wing" t-att-fill="b.wing" d="M22 21Q20 4 8 0Q34 4 36 20Z"/>
+                    </svg>
+                </div>
+                <div class="dv-route">
+                    <div t-attf-class="dv-orb {{ this.state.night ? 'moon' : 'sun' }}" t-att-style="this.state.orb"/>
+                </div>
+                <svg class="dv-mountains" viewBox="0 0 1000 200" preserveAspectRatio="none">
+                    <path class="dv-far" d="M0 200V120L130 40L250 125L390 20L530 130L690 35L820 120L910 60L1000 110V200Z"/>
+                    <path class="dv-snow" d="M130 40L169 66L148 62L132 76L116 60L96 61ZM390 20L438 58L412 52L394 72L374 50L348 52ZM690 35L734 64L710 60L692 78L674 58L650 62ZM910 60L941 77L922 76L909 88L897 74L885 76Z"/>
+                    <path class="dv-near" d="M0 200V160Q100 110 210 165Q330 105 470 170Q600 112 740 168Q870 115 1000 165V200Z"/>
+                </svg>
+                <div class="dv-weather">
+                    <i t-foreach="this.weather" t-as="p" t-key="p_index" t-att-style="p"/>
+                </div>
+                <button class="dv-manage" t-on-click="() => this.openRecords()">Manage records</button>
+                <div class="dv-clock">
+                    <svg viewBox="-30 -30 60 60">
+                        <circle r="24" fill="none" stroke="#ff2a2a" stroke-width="4" stroke-dasharray="1 11.57"/>
+                        <line t-foreach="this.state.hands" t-as="hand" t-key="hand_index" t-att-y2="-hand.length" t-att-stroke-width="hand.width" t-attf-transform="rotate({{ hand.angle }})"/>
+                    </svg>
+                    <div>
+                        <strong><t t-out="this.state.time"/> <b t-out="this.state.ampm"/></strong>
+                        <small><t t-out="this.state.date"/> IST</small>
+                    </div>
+                </div>
+                <div t-attf-class="dv-switch {{ this.state.held ? 'held' : '' }}" t-on-pointerdown="(ev) => this.onDown(ev)" t-on-pointerup="(ev) => this.onUp(ev)" t-on-pointerleave="(ev) => this.onUp(ev)" t-on-pointercancel="(ev) => this.onUp(ev)">
+                    <button t-foreach="this.seasons" t-as="s" t-key="s.key" type="button" t-attf-class="{{ this.state.season === s.key ? 'active' : '' }}" t-on-click="(ev) => this.onPick(ev, s.key)">
+                        <i t-out="s.icon"/><span t-out="s.name"/>
+                    </button>
+                    <button type="button" t-attf-class="auto {{ this.state.manual ? '' : 'on' }}" t-on-click="(ev) => this.onPick(ev, '')">Auto</button>
+                </div>
+                <div t-if="this.state.popup" class="dv-pop" t-key="this.state.popup.key">
+                    <i t-out="this.state.popup.icon"/>
+                    <strong t-out="this.state.popup.name"/>
+                    <small t-out="this.state.popup.text"/>
+                </div>
+                <div class="dv-mode" t-on-pointerdown="(ev) => this.modeDown(ev)" t-on-pointerup="(ev) => this.modeUp(ev)">
+                    <button type="button" t-attf-class="{{ this.state.night ? '' : 'active' }}" t-on-click="(ev) => this.onMode(ev, 'day')">☀ <span>Day</span></button>
+                    <button type="button" t-attf-class="{{ this.state.night ? 'active' : '' }}" t-on-click="(ev) => this.onMode(ev, 'night')">☾ <span>Night</span></button>
+                    <button type="button" t-attf-class="{{ this.state.mode ? '' : 'on' }}" t-on-click="(ev) => this.onMode(ev, '')">Auto</button>
+                </div>
+                <h1>TRUCKII</h1>
+                <span class="dv-left" t-out="this.state.leftLabel"/>
+                <span class="dv-right" t-out="this.state.rightLabel"/>
+                <div class="dv-lamps">
+                    <div t-foreach="[0, 1, 2, 3, 4, 5]" t-as="n" t-key="n" class="dv-lamp" t-attf-style="left: {{ n * 37 }}%"/>
+                </div>
+                <div class="dv-house" t-on-animationiteration.self="() => this.nextHouse()">
+                    <svg viewBox="0 0 120 110" width="140" height="128">
+                        <path t-att-d="this.house.body" t-att-fill="this.house.wall"/>
+                        <path t-att-d="this.house.extra" t-att-fill="this.house.trim"/>
+                        <path t-att-d="this.house.roof" t-att-fill="this.house.top"/>
+                        <rect t-foreach="this.house.wins" t-as="win" t-key="win_index" class="dv-win" rx="2" t-att-x="win[0]" t-att-y="win[1]" t-att-width="win[2]" t-att-height="win[3]"/>
+                        <rect class="dv-door" width="20" rx="3" t-att-x="this.house.door[0]" t-att-y="this.house.door[1]" t-att-height="110 - this.house.door[1]"/>
+                    </svg>
+                    <b class="dv-parcel" t-attf-style="left: {{ this.house.door[0] * 1.17 }}px"/>
+                </div>
+                <div class="dv-truck">
+                    <svg viewBox="0 0 200 89" width="200" height="89">
+                        <g class="dv-body">
+                            <rect x="4" y="8" width="126" height="56" rx="6" fill="#ffb100"/>
+                            <path d="M4 52H130" stroke="#e5484d" stroke-width="5"/>
+                            <text x="67" y="40" text-anchor="middle" font-size="20" font-weight="900" fill="#0d1b2a">TRUCKII</text>
+                            <rect x="4" y="64" width="186" height="9" rx="3" fill="#2b3442"/>
+                            <path d="M134 22H164Q172 22 176 28L192 50V68H134Z" fill="#e5484d"/>
+                            <path d="M141 29H166L179 47H141Z" fill="#bfe6ff"/>
+                            <circle cx="155" cy="37" r="5" fill="#8a5a3c"/>
+                            <path d="M147 47Q155 38 163 47Z" fill="#1d4e89"/>
+                            <rect class="dv-bulb" x="186" y="54" width="7" height="9" rx="2"/>
+                            <rect class="dv-tail" x="3" y="54" width="5" height="9" rx="1"/>
+                        </g>
+                        <g t-foreach="[34, 68, 164]" t-as="w" t-key="w" t-attf-transform="translate({{ w }} 76)">
+                            <g class="dv-wheel">
+                                <circle r="13" fill="#111a24"/>
+                                <circle r="6" fill="#cfd8e3"/>
+                                <path d="M-6 0H6M0-6V6" stroke="#475569" stroke-width="2"/>
+                            </g>
+                        </g>
+                    </svg>
+                    <i class="dv-puff"/>
+                    <i class="dv-puff"/>
+                    <div class="dv-beam"/>
                 </div>
             </div>
-            <div class="dv-grid">
+
+            <div class="dv-kpis">
                 <button t-foreach="this.state.cards" t-as="c" t-key="c.label" class="dv-kpi" t-on-click="() => this.openRecords()">
-                    <strong t-out="c.value"/>
                     <span t-out="c.label"/>
+                    <i>✦</i>
+                    <strong t-out="c.count"/>
+                    <small t-att-class="c.dir" t-out="c.trend"/>
                 </button>
             </div>
-            <div class="dv-grid wide">
-                <section>
-                    <h2>Status</h2>
-                    <div class="dv-donut" t-att-style="this.state.donut ? 'background:' + this.state.donut : ''"/>
-                    <p t-foreach="this.state.legend" t-as="s" t-key="s.label">
-                        <em t-attf-style="background: {{ s.color }}"/>
-                        <t t-out="s.label"/>: <t t-out="s.count"/>
-                    </p>
-                </section>
-                <section>
-                    <h2>Recent records</h2>
-                    <table>
-                        <tr t-foreach="this.state.records" t-as="r" t-key="r.id">
-                            <td t-out="r.name"/>
-                            <td t-out="r.date || '-'"/>
-                            <td t-out="r.state"/>
-                        </tr>
-                    </table>
+
+            <div class="dv-lower">
+                <div class="dv-col">
+                    <section>
+                        <h2>Status</h2>
+                        <svg class="dv-donut" viewBox="0 0 300 220">
+                            <circle t-if="!this.state.segments.length" cx="150" cy="110" r="64" fill="none" stroke="#8a8fa3" stroke-width="26" opacity="0.3"/>
+                            <g t-foreach="this.state.segments" t-as="s" t-key="s.label">
+                                <path class="dv-arc" fill="none" t-att-d="s.arc" t-att-stroke="s.color"/>
+                                <path class="dv-leader" fill="none" t-att-d="s.leader" t-att-stroke="s.color"/>
+                                <text t-att-x="s.x" t-att-y="s.y" t-att-text-anchor="s.anchor" t-out="s.percent"/>
+                            </g>
+                        </svg>
+                        <div class="dv-legend">
+                            <span t-foreach="this.state.legend" t-as="s" t-key="s.label">
+                                <em t-attf-style="background: {{ s.color }}"/><t t-out="s.label"/>: <t t-out="s.count"/>
+                            </span>
+                        </div>
+                    </section>
+                    <section>
+                        <h2>Recent records</h2>
+                        <p t-if="!this.state.records.length">No records yet. Use Manage records to add one.</p>
+                        <table t-else="">
+                            <tr><th>Name</th><th>Date</th><th>Status</th></tr>
+                            <tr t-foreach="this.state.records" t-as="r" t-key="r.id">
+                                <td t-out="r.name"/>
+                                <td t-out="r.date || '-'"/>
+                                <td><span class="dv-badge" t-attf-style="--c: {{ r.status.color }}" t-out="r.status.label"/></td>
+                            </tr>
+                        </table>
+                    </section>
+                </div>
+                <section class="dv-money">
+                    <h2>Revenue vs cost, 12 months <small t-if="this.state.sample">(sample data)</small></h2>
+                    <div class="dv-bars">
+                        <div t-foreach="this.state.months" t-as="m" t-key="m_index" class="dv-month" t-att-title="m.tip">
+                            <div>
+                                <b class="rev" t-attf-style="height: {{ m.rev }}%"/>
+                                <b class="cost" t-attf-style="height: {{ m.cost }}%"/>
+                            </div>
+                            <span t-out="m.label"/>
+                        </div>
+                    </div>
+                    <div class="dv-legend">
+                        <span><em style="background: #16c7c0"/>Revenue</span>
+                        <span><em style="background: #a970f0"/>Cost</span>
+                    </div>
                 </section>
             </div>
         </div>
